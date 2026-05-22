@@ -11,23 +11,13 @@ const PHRASES = [
   'actionable insights',
   'low-hanging fruit',
   "we're excited to announce",
-  'capacity building',
-  'theory of change',
-  'collective impact',
-  'systems thinking',
-  'best practice',
-  'deep dive',
-  'leverage synergies',
-  'community-centred',
-  'paradigm shift',
-  'circle back on that',
-  'unpack that',
-  'align our efforts',
 ];
 
-const CENTER = 12;
+const COLS = 4;
+const ROWS = 3;
+const TOTAL = COLS * ROWS;
 let cells = [];
-let marked = new Set([CENTER]);
+let marked = new Set();
 
 function shuffle(arr) {
   const a = [...arr];
@@ -40,14 +30,12 @@ function shuffle(arr) {
 
 function getWinningLines() {
   const lines = [];
-  for (let r = 0; r < 5; r++) {
-    lines.push([r * 5, r * 5 + 1, r * 5 + 2, r * 5 + 3, r * 5 + 4]);
+  for (let r = 0; r < ROWS; r++) {
+    lines.push(Array.from({ length: COLS }, (_, c) => r * COLS + c));
   }
-  for (let c = 0; c < 5; c++) {
-    lines.push([c, c + 5, c + 10, c + 15, c + 20]);
+  for (let c = 0; c < COLS; c++) {
+    lines.push(Array.from({ length: ROWS }, (_, r) => r * COLS + c));
   }
-  lines.push([0, 6, 12, 18, 24]);
-  lines.push([4, 8, 12, 16, 20]);
   return lines;
 }
 
@@ -76,8 +64,7 @@ function updateStatus() {
     statusEl.textContent = label;
     statusEl.classList.add('bingo');
   } else {
-    const count = marked.size - 1;
-    statusEl.textContent = `${count} / 24 marked`;
+    statusEl.textContent = `${marked.size} / ${TOTAL} marked`;
     statusEl.classList.remove('bingo');
   }
 }
@@ -85,22 +72,14 @@ function updateStatus() {
 function buildBoard() {
   const board = document.getElementById('board');
   board.innerHTML = '';
-  marked = new Set([CENTER]);
+  marked = new Set();
   const shuffled = shuffle(PHRASES);
 
-  for (let i = 0; i < 25; i++) {
+  for (let i = 0; i < TOTAL; i++) {
     const cell = document.createElement('div');
     cell.className = 'cell';
-
-    if (i === CENTER) {
-      cell.textContent = 'FREE';
-      cell.classList.add('free', 'marked');
-    } else {
-      const phraseIndex = i < CENTER ? i : i - 1;
-      cell.textContent = shuffled[phraseIndex];
-      cell.addEventListener('click', () => toggleCell(i, cell));
-    }
-
+    cell.textContent = shuffled[i];
+    cell.addEventListener('click', () => toggleCell(i, cell));
     board.appendChild(cell);
     cells[i] = cell;
   }
